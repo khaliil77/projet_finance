@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compte Courant — Intérêts Simples</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topnav"><div class="topnav-inner">
+  <div class="brand">💳 Compte Courant</div>
+  <nav><a href="index.html" class="active">Application</a><a href="formules.html">📖 Formules</a></nav>
+</div></header>
+<div class="wrap">
+  <h1>Intérêts Simples — méthode par échelle</h1>
+
+  <div class="card status" id="statusCard">
+    <div>
+      <div class="sub">Solde actuel</div>
+      <div class="amt" id="soldeAff">— </div>
+    </div>
+    <span class="badge" id="badgeType" style="display:none"></span>
+    <div class="sub" id="tauxAff"></div>
+    <div class="sub" id="dbStatus" style="width:100%">Connexion à la sauvegarde…</div>
+  </div>
+
+  <div class="tabs">
+    <button data-p="init" class="on">Initialisation</button>
+    <button data-p="ops">Opérations &amp; Clôture</button>
+    <button data-p="releve">Relevé</button>
+    <button data-p="calc">Calculette isolée</button>
+  </div>
+
+  <div class="panel on" id="p-init">
+    <div class="card">
+      <label>Date d'ouverture (Dop)</label><input type="date" id="dop0">
+      <label>Solde initial (positif = créditeur, négatif = débiteur)</label><input type="number" id="solde0" value="0" step="0.001">
+      <div class="row">
+        <div><label>Taux créditeur TxC (%)</label><input type="number" id="txc" value="2.25" step="0.01"></div>
+        <div><label>Taux débiteur TxD (%)</label><input type="number" id="txd" value="12.5" step="0.01"></div>
+      </div>
+      <div class="row">
+        <div><label>Base annuelle</label><select id="base"><option value="360">360 jours</option><option value="365">365 jours</option></select></div>
+        <div><label>Jours de banque (±j)</label><input type="number" id="jbanque" value="2" min="0"></div>
+      </div>
+      <button class="action" onclick="initCompte()">Initialiser le compte</button>
+    </div>
+  </div>
+
+  <div class="panel" id="p-ops">
+    <div class="card">
+      <label>Date d'opération (Dop)</label><input type="date" id="dopOp">
+      <label>Montant</label><input type="number" id="montantOp" step="0.001">
+      <div class="radiorow">
+        <label><input type="radio" name="sens" value="D" checked> Dépôt (Dv = Dop + j)</label>
+        <label><input type="radio" name="sens" value="R"> Retrait (Dv = Dop − j)</label>
+      </div>
+      <button class="action" onclick="ajouterOp()">Ajouter l'opération</button>
+    </div>
+    <div class="card">
+      <label>Date de clôture</label><input type="date" id="dateCloture">
+      <button class="action ghost" onclick="cloturer()">Clôturer &amp; capitaliser les intérêts</button>
+    </div>
+  </div>
+
+  <div class="panel" id="p-releve">
+    <div class="card tablewrap">
+      <table id="tbl"><thead><tr>
+        <th>Source</th><th>Dop</th><th>Dv</th><th>Débit</th><th>Crédit</th><th>Solde</th><th>Nj</th><th>Tx%</th><th>N</th><th>I</th>
+      </tr></thead><tbody></tbody></table>
+      <button class="action ghost" onclick="exporter()">⬇ Exporter releve_compte_courant.txt</button>
+      <pre id="preview"></pre>
+    </div>
+  </div>
+
+  <div class="panel" id="p-calc">
+    <div class="card">
+      <label>Capital (C)</label><input type="number" id="cC" step="0.001">
+      <label>Taux annuel i (%)</label><input type="number" id="cI" step="0.01">
+      <label>Base annuelle</label><select id="cBase"><option value="360">360 jours</option><option value="365">365 jours</option></select>
+      <div class="row">
+        <div><label>Date de début</label><input type="date" id="cD1"></div>
+        <div><label>Date de fin (exclue)</label><input type="date" id="cD2"></div>
+      </div>
+      <button class="action" onclick="calcIsole()">Calculer</button>
+      <div class="result" id="resCalc"></div>
+      <div class="hint">n = nombre de jours entre les deux dates (dernier jour exclu). I = C × i × n / (base × 100).</div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
