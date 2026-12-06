@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compte Courant — Intérêts Simples</title>
+<style>
+:root{
+  --bg:#f4f6fb;--surface:#ffffff;--text:#1d2433;--muted:#5b6475;--border:#dde2ea;
+  --accent:#5b3df0;--accent2:#ff5d8f;--accent-ink:#ffffff;--deb:#e11d48;--cred:#16a34a;
+  --tab-bg:#eceefc;color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13161d;--surface:#1b1f29;--text:#e7e9ee;--muted:#9aa2b1;--border:#2b3140;
+    --accent:#8b7bff;--accent2:#ff7aa8;--accent-ink:#0b0e14;--deb:#f3677f;--cred:#4fd994;
+    --tab-bg:#232838;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13161d;--surface:#1b1f29;--text:#e7e9ee;--muted:#9aa2b1;--border:#2b3140;
+  --accent:#8b7bff;--accent2:#ff7aa8;--accent-ink:#0b0e14;--deb:#f3677f;--cred:#4fd994;
+  --tab-bg:#232838;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:18px 16px 48px}
+h1{font-size:1.3rem;margin:4px 0 14px;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px}
+.status{display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:relative;overflow:hidden}
+.status::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.status .amt{font-size:1.9rem;font-weight:700;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:600;color:#fff}
+.badge.cred{background:var(--cred)}
+.badge.deb{background:var(--deb)}
+.status .sub{color:var(--muted);font-size:.82rem}
+.tabs{display:flex;gap:6px;background:var(--tab-bg);padding:5px;border-radius:10px;margin-bottom:14px;overflow-x:auto}
+.tabs button{flex:1;padding:9px 6px;border:none;background:transparent;border-radius:7px;font-size:.84rem;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--surface);color:var(--accent);font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.panel{display:none}
+.panel.on{display:block}
+label{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;padding:8px 9px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font-size:.92rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.radiorow{display:flex;gap:14px;margin-top:8px;font-size:.88rem}
+.radiorow label{display:flex;align-items:center;gap:6px;color:var(--text);margin:0}
+button.action{margin-top:14px;width:100%;padding:12px;border:none;border-radius:9px;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;font-weight:700;font-size:.92rem;cursor:pointer;box-shadow:0 4px 14px -4px color-mix(in srgb, var(--accent) 60%, transparent);transition:transform .12s, box-shadow .12s}
+button.action:hover{transform:translateY(-1px);box-shadow:0 6px 18px -4px color-mix(in srgb, var(--accent) 65%, transparent)}
+button.ghost{background:transparent;border:1px solid var(--border);color:var(--text);margin-top:10px;box-shadow:none}
+button.ghost:hover{border-color:var(--accent);color:var(--accent);transform:none}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.78rem;min-width:620px}
+th,td{padding:6px 7px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600}
+tr.cap td{font-weight:700;background:var(--bg)}
+.D{color:var(--deb)} .C{color:var(--cred)}
+pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:.72rem;overflow-x:auto;max-height:220px}
+.hint{color:var(--muted);font-size:.78rem;margin-top:10px}
+.result{margin-top:14px;padding:12px;background:var(--bg);border-radius:8px;font-size:.9rem}
+.hero{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;border:none}
+.hero h2{margin:0 0 4px;font-size:1.05rem;color:#fff}
+.hero p{margin:0;opacity:.92;font-size:.85rem}
+.defgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media (max-width:560px){.defgrid{grid-template-columns:1fr}}
+.defcard{background:var(--bg);border-left:3px solid var(--accent);border-radius:8px;padding:10px 12px}
+.defcard dt{font-weight:700;font-size:.85rem}
+.defcard dd{margin:4px 0 0;color:var(--muted);font-size:.8rem;line-height:1.4}
+.fcard{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.fcard:last-child{border-bottom:none}
+.fnum{flex:0 0 26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.78rem}
+.fbody{flex:1;min-width:0}
+.fbody h3{margin:1px 0 7px;font-size:.9rem}
+.formula{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:.98rem;overflow-x:auto;text-align:center;margin-bottom:6px}
+.vars{color:var(--muted);font-size:.76rem;margin-top:6px}
+.vars code{background:var(--bg);border-radius:4px;padding:1px 5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>💳 Compte Courant — Intérêts Simples (méthode par échelle)</h1>
+
+  <div class="card status" id="statusCard">
+    <div>
+      <div class="sub">Solde actuel</div>
+      <div class="amt" id="soldeAff">— </div>
+    </div>
+    <span class="badge" id="badgeType" style="display:none"></span>
+    <div class="sub" id="tauxAff"></div>
+    <div class="sub" id="dbStatus" style="width:100%">Connexion à la sauvegarde…</div>
+  </div>
+
+  <div class="tabs">
+    <button data-p="init" class="on">Initialisation</button>
+    <button data-p="ops">Opérations &amp; Clôture</button>
+    <button data-p="releve">Relevé</button>
+    <button data-p="calc">Calculette isolée</button>
+    <button data-p="formules">📖 Formules</button>
+  </div>
+
+  <div class="panel on" id="p-init">
+    <div class="card">
+      <label>Date d'ouverture (Dop)</label><input type="date" id="dop0">
+      <label>Solde initial (positif = créditeur, négatif = débiteur)</label><input type="number" id="solde0" value="0" step="0.001">
+      <div class="row">
+        <div><label>Taux créditeur TxC (%)</label><input type="number" id="txc" value="2.25" step="0.01"></div>
+        <div><label>Taux débiteur TxD (%)</label><input type="number" id="txd" value="12.5" step="0.01"></div>
+      </div>
+      <div class="row">
+        <div><label>Base annuelle</label><select id="base"><option value="360">360 jours</option><option value="365">365 jours</option></select></div>
+        <div><label>Jours de banque (±j)</label><input type="number" id="jbanque" value="2" min="0"></div>
+      </div>
+      <button class="action" onclick="initCompte()">Initialiser le compte</button>
+    </div>
+  </div>
+
+  <div class="panel" id="p-ops">
+    <div class="card">
+      <label>Date d'opération (Dop)</label><input type="date" id="dopOp">
+      <label>Montant</label><input type="number" id="montantOp" step="0.001">
+      <div class="radiorow">
+        <label><input type="radio" name="sens" value="D" checked> Dépôt (Dv = Dop + j)</label>
+        <label><input type="radio" name="sens" value="R"> Retrait (Dv = Dop − j)</label>
+      </div>
+      <button class="action" onclick="ajouterOp()">Ajouter l'opération</button>
+    </div>
+    <div class="card">
+      <label>Date de clôture</label><input type="date" id="dateCloture">
+      <button class="action ghost" onclick="cloturer()">Clôturer &amp; capitaliser les intérêts</button>
+    </div>
+  </div>
+
+  <div class="panel" id="p-releve">
+    <div class="card tablewrap">
+      <table id="tbl"><thead><tr>
+        <th>Source</th><th>Dop</th><th>Dv</th><th>Débit</th><th>Crédit</th><th>Solde</th><th>Nj</th><th>Tx%</th><th>N</th><th>I</th>
+      </tr></thead><tbody></tbody></table>
+      <button class="action ghost" onclick="exporter()">⬇ Exporter releve_compte_courant.txt</button>
+      <pre id="preview"></pre>
+    </div>
+  </div>
+
+  <div class="panel" id="p-calc">
+    <div class="card">
+      <label>Capital (C)</label><input type="number" id="cC" step="0.001">
+      <label>Taux annuel i (%)</label><input type="number" id="cI" step="0.01">
+      <label>Base annuelle</label><select id="cBase"><option value="360">360 jours</option><option value="365">365 jours</option></select>
+      <div class="row">
+        <div><label>Date de début</label><input type="date" id="cD1"></div>
+        <div><label>Date de fin (exclue)</label><input type="date" id="cD2"></div>
+      </div>
+      <button class="action" onclick="calcIsole()">Calculer</button>
+      <div class="result" id="resCalc"></div>
+      <div class="hint">n = nombre de jours entre les deux dates (dernier jour exclu). I = C × i × n / (base × 100).</div>
+    </div>
+  </div>
+
+  <div class="panel" id="p-formules">
+    <div class="card hero">
+      <h2>📖 Formules &amp; définitions</h2>
+      <p>Référence de la méthode par échelle utilisée dans ce simulateur.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Définitions des notions</h3>
+      <div class="defgrid">
+        <div class="defcard"><dt>Date d'opération (Dop)</dt><dd>Date à laquelle le client effectue réellement l'opération (dépôt, retrait, ouverture).</dd></div>
+        <div class="defcard"><dt>Date de valeur (Dv)</dt><dd>Date à partir de laquelle l'opération compte pour les intérêts. Elle diffère souvent de Dop.</dd></div>
+        <div class="defcard"><dt>Jours de banque (j)</dt><dd>Décalage en jours entre Dop et Dv : retardé pour un dépôt, avancé pour un retrait.</dd></div>
+        <div class="defcard"><dt>Solde créditeur / débiteur</dt><dd>Positif (le compte a de l'argent) ou négatif (le compte est à découvert).</dd></div>
+        <div class="defcard"><dt>TxC / TxD</dt><dd>Taux annuels distincts selon le signe du solde : créditeur (TxC) ou débiteur (TxD, en général plus élevé).</dd></div>
+        <div class="defcard"><dt>Méthode par échelle</dt><dd>Tri des opérations par Dv croissante, puis calcul des intérêts intervalle par intervalle, dernier jour exclu.</dd></div>
+        <div class="defcard"><dt>Nombre (N)</dt><dd>Produit du solde (valeur absolue) par le nombre de jours de l'intervalle.</dd></div>
+        <div class="defcard"><dt>Base de calcul</dt><dd>360 jours (année commerciale) ou 365 jours (année civile), pour annualiser le taux.</dd></div>
+        <div class="defcard"><dt>Capitalisation</dt><dd>À la clôture, les intérêts nets (créditeurs − débiteurs) sont ajoutés au solde.</dd></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Formules utilisées</h3>
+      <div class="fcard">
+        <div class="fnum">1</div>
+        <div class="fbody"><h3>Date de valeur d'une opération</h3>
+          <div class="formula">Dv = Dop + j &nbsp;(dépôt) &nbsp;|&nbsp; Dv = Dop − j &nbsp;(retrait)</div>
+          <div class="vars"><code>j</code> = jours de banque fixés à l'initialisation.</div>
+        </div>
+      </div>
+      <div class="fcard">
+        <div class="fnum">2</div>
+        <div class="fbody"><h3>Nombre de jours d'un intervalle</h3>
+          <div class="formula">Nj = Dv<sub>suivante</sub> − Dv<sub>courante</sub></div>
+          <div class="vars">Entre deux dates de valeur consécutives, triées par ordre croissant (dernier jour exclu).</div>
+        </div>
+      </div>
+      <div class="fcard">
+        <div class="fnum">3</div>
+        <div class="fbody"><h3>Nombre (N) sur l'intervalle</h3>
+          <div class="formula">N = |Solde| × Nj</div>
+        </div>
+      </div>
+      <div class="fcard">
+        <div class="fnum">4</div>
+        <div class="fbody"><h3>Taux appliqué sur l'intervalle</h3>
+          <div class="formula">Taux = TxC si Solde ≥ 0 &nbsp;|&nbsp; Taux = TxD si Solde &lt; 0</div>
+        </div>
+      </div>
+      <div class="fcard">
+        <div class="fnum">5</div>
+        <div class="fbody"><h3>Intérêt (I) de l'intervalle</h3>
+          <div class="formula">I = N × Taux / (Base × 100)</div>
+        </div>
+      </div>
+      <div class="fcard">
+        <div class="fnum">6</div>
+        <div class="fbody"><h3>Intérêt net capitalisé à la clôture</h3>
+          <div class="formula">I<sub>net</sub> = IC − ID</div>
+          <div class="formula">Solde final = Solde avant clôture + I<sub>net</sub></div>
+          <div class="vars"><code>IC</code> = somme des intérêts créditeurs, <code>ID</code> = somme des intérêts débiteurs.</div>
+        </div>
+      </div>
+      <div class="fcard">
+        <div class="fnum">7</div>
+        <div class="fbody"><h3>Calculette d'intérêt simple isolé</h3>
+          <div class="formula">n = Date fin − Date début (dernier jour exclu)</div>
+          <div class="formula">I = C × i × n / (Base × 100)</div>
+          <div class="formula">Capital final = C + I</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let compte = null; // {txc, txd, base, jb, ops:[{dop,dv,amount,label}]}
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); $('p-'+b.dataset.p).classList.add('on');
+});
+function toDate(s){return new Date(s+'T00:00:00')}
+function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r}
+function fmtD(d){return d.toISOString().slice(0,10)}
+function fmt(n){return (Math.round(n*1000)/1000).toFixed(3)}
+
+/* ---------- Persistance (sans serveur), via le capability db de l'artefact ---------- */
+let dbRef=null;
+function serializeCompte(c){
+  return {txc:c.txc,txd:c.txd,base:c.base,jb:c.jb,
+    ops:c.ops.map(o=>({dop:fmtD(o.dop),dv:fmtD(o.dv),amount:o.amount,label:o.label}))};
+}
+function deserializeCompte(o){
+  return {txc:o.txc,txd:o.txd,base:o.base,jb:o.jb,
+    ops:o.ops.map(x=>({dop:toDate(x.dop),dv:toDate(x.dv),amount:x.amount,label:x.label}))};
+}
+function dbStatus(msg){ const e=$('dbStatus'); if(e) e.textContent=msg; }
+async function initDb(){
+  try{
+    const user = await claude.use('user');
+    if(!user){dbStatus('Sans compte Claude : rien n\u2019est sauvegardé, tout disparaît à la fermeture.');return}
+    const uid = await user.id();
+    const db = uid? await claude.use('db') : null;
+    if(!uid||!db){dbStatus('Sauvegarde indisponible ici — les données restent seulement dans cette page.');return}
+    dbRef = db.doc('data/users/'+uid+'/compte_courant');
+    const snap = await Promise.race([dbRef.get(), new Promise((_,rej)=>setTimeout(()=>rej('timeout'),10000))]);
+    if(snap && snap.exists){
+      compte = deserializeCompte(snap.data());
+      renderStatus(); renderTable();
+      document.querySelector('[data-p="releve"]').click();
+      dbStatus('Compte restauré automatiquement.');
+    } else {
+      dbStatus('Sauvegarde automatique activée — vos données reviendront à la prochaine visite.');
+    }
+  }catch(e){ dbStatus('Sauvegarde indisponible pour le moment.'); }
+}
+function saveState(){
+  if(!compte||!dbRef) return;
+  dbRef.set(serializeCompte(compte)).then(()=>dbStatus('Sauvegardé automatiquement.'))
+    .catch(()=>dbStatus('Échec de la sauvegarde — vos données restent affichées ici.'));
+}
+
+function initCompte(){
+  const dop=$('dop0').value, s0=parseFloat($('solde0').value||0);
+  if(!dop){alert("Donnez une date d'ouverture.");return}
+  compte={
+    txc:parseFloat($('txc').value||0), txd:parseFloat($('txd').value||0),
+    base:parseInt($('base').value), jb:parseInt($('jbanque').value||0),
+    ops:[{dop:toDate(dop),dv:toDate(dop),amount:s0,label:'Solde initial'}]
+  };
+  renderStatus(); renderTable(); saveState();
+  document.querySelector('[data-p="ops"]').click();
+}
+function ajouterOp(){
+  if(!compte){alert("Initialisez d'abord le compte.");return}
+  const dop=$('dopOp').value, m=parseFloat($('montantOp').value||0);
+  if(!dop||!m){alert('Date et montant requis.');return}
+  const sens=document.querySelector('input[name=sens]:checked').value;
+  const signe=sens==='D'?1:-1;
+  const dv=addDays(toDate(dop), signe*compte.jb);
+  compte.ops.push({dop:toDate(dop),dv,amount:signe*Math.abs(m),label:sens==='D'?'Dépôt':'Retrait'});
+  $('montantOp').value=''; renderTable(); renderStatus(); saveState();
+}
+function computeLadder(closingDate){
+  const sorted=[...compte.ops].sort((a,b)=>a.dv-b.dv);
+  let bal=0, rows=[], totIC=0, totID=0;
+  sorted.forEach((o,i)=>{
+    bal+=o.amount;
+    const next = i+1<sorted.length? sorted[i+1].dv : closingDate;
+    const nj = Math.round((next-o.dv)/86400000);
+    const tx = bal>=0? compte.txc : compte.txd;
+    const N = Math.abs(bal)*Math.max(nj,0);
+    const I = N*tx/(compte.base*100);
+    if(bal>=0) totIC+=I; else totID+=I;
+    rows.push({...o,bal,nj:Math.max(nj,0),tx,N,I});
+  });
+  return {rows,bal,totIC,totID};
+}
+function renderTable(closedRow){
+  const closing = $('dateCloture').value? toDate($('dateCloture').value) : (compte.ops.at(-1).dv);
+  const {rows} = computeLadder(closing);
+  const tb=document.querySelector('#tbl tbody'); tb.innerHTML='';
+  rows.forEach(r=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${r.label}</td><td>${fmtD(r.dop)}</td><td>${fmtD(r.dv)}</td>
+      <td class="D">${r.amount<0?fmt(-r.amount):''}</td><td class="C">${r.amount>0?fmt(r.amount):''}</td>
+      <td class="${r.bal<0?'D':'C'}">${fmt(r.bal)} ${r.bal<0?'D':'C'}</td>
+      <td>${r.nj}</td><td>${fmt(r.tx)}</td><td>${fmt(r.N)}</td><td>${fmt(r.I)}</td>`;
+    tb.appendChild(tr);
+  });
+  if(closedRow) tb.appendChild(closedRow);
+  updatePreview(rows,closedRow);
+}
+function updatePreview(rows,closedRow){
+  let lines=['Source;Dop;Dv;Débit;Crédit;Solde;Nj;Tx%;N;I'];
+  rows.forEach(r=>lines.push(`${r.label};${fmtD(r.dop)};${fmtD(r.dv)};${r.amount<0?fmt(-r.amount):''};${r.amount>0?fmt(r.amount):''};${fmt(r.bal)}${r.bal<0?'D':'C'};${r.nj};${fmt(r.tx)};${fmt(r.N)};${fmt(r.I)}`));
+  if(closedRow) lines.push(closedRow.dataset.line);
+  $('preview').textContent=lines.join('\n');
+  window.__lastExport=lines.join('\n');
+}
+function cloturer(){
+  if(!compte){alert("Initialisez d'abord le compte.");return}
+  const dc=$('dateCloture').value;
+  if(!dc){alert('Donnez une date de clôture.');return}
+  const closing=toDate(dc);
+  const {rows,bal,totIC,totID} = computeLadder(closing);
+  const net = totIC-totID;
+  compte.ops.push({dop:closing,dv:closing,amount:net,label:'Capitalisation des intérêts'});
+  const tb=document.querySelector('#tbl tbody'); tb.innerHTML='';
+  rows.forEach(r=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${r.label}</td><td>${fmtD(r.dop)}</td><td>${fmtD(r.dv)}</td>
+      <td class="D">${r.amount<0?fmt(-r.amount):''}</td><td class="C">${r.amount>0?fmt(r.amount):''}</td>
+      <td class="${r.bal<0?'D':'C'}">${fmt(r.bal)} ${r.bal<0?'D':'C'}</td>
+      <td>${r.nj}</td><td>${fmt(r.tx)}</td><td>${fmt(r.N)}</td><td>${fmt(r.I)}</td>`;
+    tb.appendChild(tr);
+  });
+  const trCap=document.createElement('tr'); trCap.className='cap';
+  const finalBal=bal+net;
+  trCap.innerHTML=`<td>Capitalisation (clôture)</td><td>${fmtD(closing)}</td><td>${fmtD(closing)}</td>
+    <td class="D">${net<0?fmt(-net):''}</td><td class="C">${net>0?fmt(net):''}</td>
+    <td class="${finalBal<0?'D':'C'}">${fmt(finalBal)} ${finalBal<0?'D':'C'}</td><td>—</td><td>—</td><td>—</td><td>IC=${fmt(totIC)} / ID=${fmt(totID)}</td>`;
+  trCap.dataset.line=`Capitalisation;${fmtD(closing)};${fmtD(closing)};${net<0?fmt(-net):''};${net>0?fmt(net):''};${fmt(finalBal)}${finalBal<0?'D':'C'};;;;IC=${fmt(totIC)}/ID=${fmt(totID)}`;
+  document.querySelector('#tbl tbody').appendChild(trCap);
+  updatePreview(rows,trCap);
+  renderStatus(finalBal); saveState();
+  document.querySelector('[data-p="releve"]').click();
+}
+function renderStatus(overrideBal){
+  if(!compte){return}
+  const closing = $('dateCloture').value? toDate($('dateCloture').value) : compte.ops.at(-1).dv;
+  const bal = overrideBal!==undefined? overrideBal : computeLadder(closing).bal;
+  $('soldeAff').textContent=fmt(Math.abs(bal));
+  const b=$('badgeType'); b.style.display='inline-block';
+  b.textContent= bal<0? 'DÉBITEUR' : 'CRÉDITEUR';
+  b.className='badge '+(bal<0?'deb':'cred');
+  $('tauxAff').textContent= bal<0? `Taux appliqué : ${compte.txd}% (débiteur)` : `Taux appliqué : ${compte.txc}% (créditeur)`;
+}
+function exporter(){
+  const txt=window.__lastExport||'';
+  const blob=new Blob([txt],{type:'text/plain'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='releve_compte_courant.txt'; a.click();
+}
+function calcIsole(){
+  const C=parseFloat($('cC').value||0), i=parseFloat($('cI').value||0), base=parseInt($('cBase').value);
+  const d1=$('cD1').value, d2=$('cD2').value;
+  if(!d1||!d2){$('resCalc').textContent='Donnez les deux dates.';return}
+  const n=Math.round((toDate(d2)-toDate(d1))/86400000);
+  const I=C*i*n/(base*100);
+  $('resCalc').innerHTML=`n = <b>${n} j</b> &nbsp;|&nbsp; Intérêt I = <b>${fmt(I)}</b> &nbsp;|&nbsp; Capital final = <b>${fmt(C+I)}</b>`;
+}
+initDb();
+</script>
+</body>
+</html>
